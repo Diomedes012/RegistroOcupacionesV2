@@ -1,7 +1,9 @@
 package ucne.edu.registroocupacionesv2.presentation.horasExtra
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -10,7 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import ucne.edu.registroocupacionesv2.domain.empleados.usecase.ObserveEmpleadoUseCase
 import ucne.edu.registroocupacionesv2.domain.horasExtra.model.HorasExtras
 import ucne.edu.registroocupacionesv2.domain.horasExtra.usecase.CalcularHorasExtraUseCase
+import ucne.edu.registroocupacionesv2.domain.horasExtra.usecase.GetHorasExtraUseCase
 import ucne.edu.registroocupacionesv2.domain.horasExtra.usecase.UpsertHorasExtrasUseCase
+import ucne.edu.registroocupacionesv2.presentation.navigation.Screen
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -20,16 +24,37 @@ import javax.inject.Inject
 class HorasExtraViewModel @Inject constructor(
     private val observeEmpleadoUseCase: ObserveEmpleadoUseCase,
     private val calcularHorasExtraUseCase: CalcularHorasExtraUseCase,
-    private val upsertHorasExtrasUseCase: UpsertHorasExtrasUseCase
+    private val upsertHorasExtrasUseCase: UpsertHorasExtrasUseCase,
+    private val getHorasExtraUseCase: GetHorasExtraUseCase,
+    savedStateHandle: SavedStateHandle
 ): ViewModel()
 {
     private val _state = MutableStateFlow(HorasExtraUiState())
     val state: StateFlow<HorasExtraUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch{
+        viewModelScope.launch {
+            val id = savedStateHandle.toRoute<Screen.HorasExtra>().horasExtraId ?: 0
+
             observeEmpleadoUseCase().collectLatest { lista ->
-                _state.update{ it.copy(empleados = lista) }
+                _state.update { it.copy(empleados = lista) }
+
+                if (id > 0 && _state.value.empleadoSeleccionado == null) {
+                    val calculoGuardado = getHorasExtraUseCase(id)
+
+                    if (calculoGuardado != null) {
+                        val empleado = lista.find { it.empleadoId == calculoGuardado.empleadoId }
+
+                        _state.update {
+                            it.copy(
+                                empleadoSeleccionado = empleado,
+                                horasTrabajadas = calculoGuardado.horasTrabajadasSemanal.toString(),
+                                horasNocturnas = calculoGuardado.horasNocturnasTrabajadas.toString(),
+                                resultadoCalculo = calculoGuardado
+                            )
+                        }
+                    }
+                }
             }
         }
     }

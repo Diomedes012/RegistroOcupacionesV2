@@ -17,8 +17,7 @@ Screen {
     data class OcupacionForm(val ocupacionId: Int = 0): Screen()
 
     @Serializable
-    data object  HorasExtra: Screen()
-
+    data class HorasExtra(val horasExtraId: Int? = null) : Screen()
     @Serializable
     data object HorasExtraList : Screen()
 }

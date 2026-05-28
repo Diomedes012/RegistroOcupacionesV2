@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun HorasExtraListScreen(
     onAddHorasExtra: () -> Unit,
+    onEditHorasExtra: (Int) -> Unit,
     viewModel: HorasExtraListViewModel = hiltViewModel()
 )
 {
@@ -40,7 +41,7 @@ fun HorasExtraListScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(state.horasExtra) { calculo ->
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(modifier = Modifier.fillMaxWidth(), onClick = {onEditHorasExtra(calculo.horasExtraId)}) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("Fecha: ${calculo.fechaCalculo}", fontWeight = FontWeight.Bold)
                         Text("Empleado ID: ${calculo.empleadoId}")

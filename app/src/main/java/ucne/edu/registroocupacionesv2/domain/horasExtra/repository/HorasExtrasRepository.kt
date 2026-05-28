@@ -8,4 +8,6 @@ interface HorasExtrasRepository {
     suspend fun delete(horasExtra: HorasExtras)
     fun observeByEmpleado(empleadoId: Int): Flow<List<HorasExtras>>
     fun observeAll(): Flow<List<HorasExtras>>
+
+    suspend fun getById(id: Int): HorasExtras?
 }

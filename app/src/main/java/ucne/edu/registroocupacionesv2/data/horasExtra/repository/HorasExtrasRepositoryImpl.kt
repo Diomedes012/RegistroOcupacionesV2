@@ -34,4 +34,8 @@ class HorasExtrasRepositoryImpl @Inject constructor(
             entities.map { it.toDomain() }
         }
     }
+
+    override suspend fun getById(id: Int): HorasExtras? {
+        return dao.getById(id)?.toDomain()
+    }
 }

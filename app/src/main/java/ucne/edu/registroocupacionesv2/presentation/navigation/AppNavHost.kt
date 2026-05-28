@@ -71,7 +71,8 @@ fun AppNavHost(
 
         composable<Screen.HorasExtraList> {
             HorasExtraListScreen(
-                onAddHorasExtra = { navController.navigate(Screen.HorasExtra) }
+                onAddHorasExtra = { navController.navigate(Screen.HorasExtra()) },
+                onEditHorasExtra = { id -> navController.navigate(Screen.HorasExtra(horasExtraId = id)) }
             )
         }
 
