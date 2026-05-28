@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import ucne.edu.registroocupacionesv2.presentation.empleados.form.EmpleadoFormScreen
 import ucne.edu.registroocupacionesv2.presentation.empleados.list.EmpleadoListScreen
+import ucne.edu.registroocupacionesv2.presentation.horasExtra.HorasExtraScreen
+import ucne.edu.registroocupacionesv2.presentation.horasExtra.list.HorasExtraListScreen
 import ucne.edu.registroocupacionesv2.presentation.ocupaciones.form.OcupacionFormScreen
 import ucne.edu.registroocupacionesv2.presentation.ocupaciones.list.OcupacionlistScreen
 
@@ -65,6 +67,17 @@ fun AppNavHost(
                     navController.navigateUp()
                 }
             )
+        }
+
+        composable<Screen.HorasExtraList> {
+            HorasExtraListScreen(
+                onAddHorasExtra = { navController.navigate(Screen.HorasExtra()) },
+                onEditHorasExtra = { id -> navController.navigate(Screen.HorasExtra(horasExtraId = id)) }
+            )
+        }
+
+        composable<Screen.HorasExtra> {
+            HorasExtraScreen()
         }
 
         composable<Screen.OcupacionList> {
