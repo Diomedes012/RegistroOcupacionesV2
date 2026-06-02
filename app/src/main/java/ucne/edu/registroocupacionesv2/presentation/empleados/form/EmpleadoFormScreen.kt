@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmpleadoFormScreen(
+    empleadoId: Int,
     viewModel: EmpleadoFormViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit
 ) {
@@ -28,6 +29,10 @@ fun EmpleadoFormScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    LaunchedEffect(empleadoId)
+    {
+        viewModel.loadEmpleado(empleadoId)
+    }
     LaunchedEffect(state.saved, state.deleted) {
         if (state.saved || state.deleted) {
             onNavigateBack()
