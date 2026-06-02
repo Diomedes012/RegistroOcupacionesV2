@@ -13,12 +13,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HorasExtraScreen(viewModel: HorasExtraViewModel = hiltViewModel())
+fun HorasExtraScreen(
+    horasExtraId: Int,
+    viewModel: HorasExtraViewModel = hiltViewModel(),
+    onNavigateBack: () -> Unit
+)
 {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var expandedDropdown by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(horasExtraId)
+    {
+        viewModel.loadHorasExtra(horasExtraId)
+    }
 
     LaunchedEffect(state.mensaje) {
         state.mensaje?.let {
