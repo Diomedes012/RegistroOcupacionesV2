@@ -32,11 +32,17 @@ import androidx.compose.runtime.getValue
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OcupacionFormScreen(
+    ocupacionId: Int,
     viewModel: OcupacionFormViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit
 )
 {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(ocupacionId)
+    {
+        viewModel.loadOcupacion(ocupacionId)
+    }
 
     LaunchedEffect(state.saved) {
         if(state.saved)
