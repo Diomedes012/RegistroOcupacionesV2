@@ -7,8 +7,6 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import ucne.edu.registroocupacionesv2.domain.empleados.usecase.ObserveEmpleadoUseCase
 import ucne.edu.registroocupacionesv2.domain.horasExtra.model.HorasExtras
 import ucne.edu.registroocupacionesv2.domain.horasExtra.usecase.CalcularHorasExtraUseCase
@@ -27,38 +25,43 @@ class HorasExtraViewModel @Inject constructor(
     private val upsertHorasExtrasUseCase: UpsertHorasExtrasUseCase,
     private val getHorasExtraUseCase: GetHorasExtraUseCase,
     savedStateHandle: SavedStateHandle
-): ViewModel()
-{
+): ViewModel() {
+
     private val _state = MutableStateFlow(HorasExtraUiState())
     val state: StateFlow<HorasExtraUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            val id = savedStateHandle.toRoute<Screen.HorasExtra>().horasExtraId ?: 0
+        val id = savedStateHandle.toRoute<Screen.HorasExtra>().horasExtraId ?: 0
 
+        viewModelScope.launch {
             observeEmpleadoUseCase().collectLatest { lista ->
                 _state.update { it.copy(empleados = lista) }
 
                 if (id > 0 && _state.value.empleadoSeleccionado == null) {
-                    val calculoGuardado = getHorasExtraUseCase(id)
-
-                    if (calculoGuardado != null) {
-                        val empleado = lista.find { it.empleadoId == calculoGuardado.empleadoId }
-
-                        _state.update {
-                            it.copy(
-                                empleadoSeleccionado = empleado,
-                                horasTrabajadas = calculoGuardado.horasTrabajadasSemanal.toString(),
-                                horasNocturnas = calculoGuardado.horasNocturnasTrabajadas.toString(),
-                                resultadoCalculo = calculoGuardado
-                            )
-                        }
-                    }
+                    loadHorasExtra(id)
                 }
             }
         }
     }
 
+    fun loadHorasExtra(id: Int) {
+        viewModelScope.launch {
+            val calculoGuardado = getHorasExtraUseCase(id)
+
+            if (calculoGuardado != null) {
+                val empleado = _state.value.empleados.find { it.empleadoId == calculoGuardado.empleadoId }
+
+                _state.update {
+                    it.copy(
+                        empleadoSeleccionado = empleado,
+                        horasTrabajadas = calculoGuardado.horasTrabajadasSemanal.toString(),
+                        horasNocturnas = calculoGuardado.horasNocturnasTrabajadas.toString(),
+                        resultadoCalculo = calculoGuardado
+                    )
+                }
+            }
+        }
+    }
 
     fun onEvent(event: HorasExtraUiEvent) {
         when (event) {
@@ -95,11 +98,13 @@ class HorasExtraViewModel @Inject constructor(
             horasNocturnasTotales = nocturnas
         )
 
-        val fechaHoy = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+        val idActual = _state.value.resultadoCalculo?.horasExtraId ?: 0
+        val fechaActual = _state.value.resultadoCalculo?.fechaCalculo ?: SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
 
         val resultado = HorasExtras(
+            horasExtraId = idActual,
             empleadoId = empleado.empleadoId,
-            fechaCalculo = fechaHoy,
+            fechaCalculo = fechaActual,
             horasTrabajadasSemanal = horas,
             horasNocturnasTrabajadas = nocturnas,
             tarifaHoraDiurna = desglose.tarifaHoraDiurna,

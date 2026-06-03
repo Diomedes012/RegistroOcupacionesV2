@@ -1,7 +1,9 @@
 package ucne.edu.registroocupacionesv2.presentation.horasExtra
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,12 +15,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HorasExtraScreen(viewModel: HorasExtraViewModel = hiltViewModel())
+fun HorasExtraScreen(
+    horasExtraId: Int,
+    viewModel: HorasExtraViewModel = hiltViewModel(),
+    onNavigateBack: () -> Unit
+)
 {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var expandedDropdown by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(horasExtraId)
+    {
+        viewModel.loadHorasExtra(horasExtraId)
+    }
 
     LaunchedEffect(state.mensaje) {
         state.mensaje?.let {
@@ -35,7 +46,8 @@ fun HorasExtraScreen(viewModel: HorasExtraViewModel = hiltViewModel())
             modifier = Modifier
                 .padding(padding)
                 .padding(16.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ExposedDropdownMenuBox(

@@ -32,7 +32,6 @@ class EmpleadoFormViewModel @Inject constructor(
     val state: StateFlow<EmpleadoFormUiState> = _state.asStateFlow()
 
     init {
-        loadEmpleado(empleadoId)
     }
 
     fun onEvent(event: EmpleadoFormUiEvent) {
@@ -55,8 +54,8 @@ class EmpleadoFormViewModel @Inject constructor(
         }
     }
 
-    private fun loadEmpleado(id: Int?) {
-        if (id == null || id == 0) {
+    fun loadEmpleado(id: Int) {
+        if (id == 0) {
             _state.update { it.copy(isNew = true, empleadoId = null) }
             return
         }

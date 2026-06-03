@@ -1,7 +1,9 @@
 package ucne.edu.registroocupacionesv2.presentation.empleados.form
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -20,6 +22,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmpleadoFormScreen(
+    empleadoId: Int,
     viewModel: EmpleadoFormViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit
 ) {
@@ -28,6 +31,10 @@ fun EmpleadoFormScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    LaunchedEffect(empleadoId)
+    {
+        viewModel.loadEmpleado(empleadoId)
+    }
     LaunchedEffect(state.saved, state.deleted) {
         if (state.saved || state.deleted) {
             onNavigateBack()
@@ -50,7 +57,8 @@ fun EmpleadoFormScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedTextField(
